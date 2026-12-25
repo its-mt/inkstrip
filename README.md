@@ -8,7 +8,7 @@ Download the signed APK from the release assets when available. Check its SHA-25
 
 Enter up to three lines, choose an icon, font, alignment and border, then press Print label. Tap the printer name to change devices. A successful send means the Bluetooth write completed. The printer does not confirm paper output.
 
-Print history in the top-left menu keeps the last 50 sent designs in app-private storage, including label text and formatting. Tap an entry to replace the editor contents, then edit or print. Use Clear history to remove all entries. The saved printer is stored separately. No internet permission, analytics or cloud sync. Android backup is disabled.
+Print history in the top-left menu keeps the last 50 sent designs in app-private storage, including label text and formatting. Tap a preview to replace the editor contents, then edit or print. Choose Create label in the drawer to return to your current draft. Use Clear history to remove all entries. The saved printer is stored separately. No internet permission, analytics or cloud sync. Android backup is disabled.
 
 ## Build from source
 

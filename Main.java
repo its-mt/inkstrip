@@ -13,6 +13,7 @@ public class Main extends Activity {
  final PrinterDriver driver=new D30();
  LinearLayout sideRow,alignRow;
  ScrollView scroll;
+ LinearLayout root,footer,historyPage;
  LinearLayout panel;
  EditText input;
  Spinner face,edge;
@@ -85,7 +86,7 @@ public class Main extends Activity {
   grid.setOnItemClickListener((parent,v,i,id)->{selected=i;picker.setText("Choose icon  ·  "+names[i]+"   ▾");render();d.dismiss();});
   d.show();
  }
- public void onSaveInstanceState(Bundle state){state.putInt("icon",selected);state.putInt("side",side);state.putInt("align",align);super.onSaveInstanceState(state);}
+ public void onSaveInstanceState(Bundle state){state.putBoolean("historyPage",historyPage!=null);state.putInt("icon",selected);state.putInt("side",side);state.putInt("align",align);super.onSaveInstanceState(state);}
  ImageView preview;
  Button print;
  TextView status;
@@ -123,7 +124,7 @@ public class Main extends Activity {
   side=b==null?0:b.getInt("side");align=b==null?1:b.getInt("align",1);
   getWindow().setStatusBarColor(paper);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   getWindow().setNavigationBarColor(ink);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(paper);
+  root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(paper);
   scroll=new ScrollView(this);panel=new LinearLayout(this);panel.setOrientation(1);
   int m=dp(16);panel.setPadding(m,dp(8),m,m);
   scroll.addView(panel);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
@@ -160,7 +161,7 @@ public class Main extends Activity {
   pair=new LinearLayout(this);panel.addView(pair,-1,-2);
   face=choices("Typeface","Sans bold","Sans","Serif","Monospace","Condensed","Serif italic","Anton","Bebas Neue","Abril Fatface","Lobster","Pacifico");
   edge=choices("Border","None","Rounded","Square","Double");
-  LinearLayout footer=new LinearLayout(this);footer.setOrientation(1);footer.setBackgroundColor(ink);
+  footer=new LinearLayout(this);footer.setOrientation(1);footer.setBackgroundColor(ink);
   footer.setPadding(m,dp(10),m,dp(12));root.addView(footer,-1,-2);
   status=new TextView(this);status.setTextColor(-1);status.setGravity(Gravity.CENTER);
   status.setPadding(0,0,0,dp(8));status.setVisibility(View.GONE);footer.addView(status,-1,-2);
@@ -171,20 +172,26 @@ public class Main extends Activity {
    public void onTextChanged(CharSequence t,int a,int b,int c){}
    public void afterTextChanged(Editable e){render();}
   });render();
+  if(b!=null&&b.getBoolean("historyPage"))history();
  }
  void render(){
   if(edge==null)return;
+  drawLabel(new History(input.getText().toString(),selected,side,align,
+      face.getSelectedItemPosition(),edge.getSelectedItemPosition(),0),true);
+ }
+ Bitmap drawLabel(History design,boolean editing){
+  int selected=design.icon,side=design.side,align=design.align;
   int w=driver.width(),h=driver.height();
-  label=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+  Bitmap label=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
   Canvas c=new Canvas(label);c.scale(w/400f,h/96f);c.drawColor(-1);Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-  int border=edge.getSelectedItemPosition();
+  int border=design.border;
   if(border>0){
    p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);
    int r=border==1?15:0;c.drawRoundRect(23,10,382,86,r,r,p);
    if(border==3)c.drawRect(29,16,376,80,p);
   }
   p.setStyle(Paint.Style.FILL);
-  String text=input.getText().toString().trim();
+  String text=design.text.trim();
   String[] lines=text.split("\n",-1);
   String glyph=symbol(selected);
   Rect mark=new Rect();
@@ -194,7 +201,7 @@ public class Main extends Activity {
    if(mark.height()<=46&&mark.width()<=54)break;
   }
   Paint iconPaint=new Paint(p);
-  p.setTypeface(fonts[face.getSelectedItemPosition()]);
+  p.setTypeface(fonts[design.font]);
   Placement layout=new Placement(side==1,mark.width());
   Rect[] boxes=new Rect[lines.length];
   int width=0, height=0;
@@ -219,14 +226,17 @@ public class Main extends Activity {
     top+=box.height()+4;
    }
   }
-  input.setError(fits?null:lines.length>3?"Use up to three lines":"Shorten the text or add a line break");
+  if(editing)input.setError(fits?null:lines.length>3?"Use up to three lines":"Shorten the text or add a line break");
   int[] pixels=new int[w*h];label.getPixels(pixels,0,w,0,0,w,h);
   for(int k=0;k<pixels.length;k++)pixels[k]=Color.green(pixels[k])<155?Color.BLACK:-1;
   label.setPixels(pixels,0,w,0,0,w,h);
   Bitmap paper=Bitmap.createBitmap(w,driver.paperHeight(),Bitmap.Config.ARGB_8888);
   Canvas paperCanvas=new Canvas(paper);paperCanvas.drawColor(-1);paperCanvas.drawBitmap(label,0,(driver.paperHeight()-h)/2,null);
+  if(!editing)return paper;
+  this.label=label;
   preview.setImageBitmap(paper);
   print.setEnabled(fits&&(!text.isEmpty()||selected>0));print.setAlpha(print.isEnabled()?1f:0.5f);
+  return paper;
  }
  public void onRequestPermissionsResult(int code,String[] perms,int[] results){
   if(results.length>0&&results[0]==0)choose(code==1);else notice("Nearby devices permission is needed to print.");
@@ -266,6 +276,9 @@ public class Main extends Activity {
   Button close=action("×",paper);close.setTextSize(24);close.setContentDescription("Close menu");
   close.setOnClickListener(v->drawer.dismiss());heading.addView(close,dp(48),dp(48));
   content.addView(heading,-1,dp(64));
+  drawerItem(content,drawer,"\uf303","Create label",()->{
+   showEditor();scroll.smoothScrollTo(0,0);
+  });
   drawerItem(content,drawer,"\uf1da","Print history",this::history);
   drawerItem(content,drawer,"\uf15c","Licences",this::licences);
   ScrollView body=new ScrollView(this);body.setFillViewport(true);body.addView(content);
@@ -293,20 +306,63 @@ public class Main extends Activity {
   LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,dp(56));params.topMargin=dp(10);
   parent.addView(row,params);
  }
+ void showEditor(){
+  if(historyPage!=null)root.removeView(historyPage);
+  historyPage=null;
+  scroll.setVisibility(View.VISIBLE);footer.setVisibility(View.VISIBLE);
+ }
+ @Override public void onBackPressed(){
+  if(historyPage!=null)showEditor();else super.onBackPressed();
+ }
  void history(){
+  if(historyPage!=null)return;
+  input.clearFocus();
+  getSystemService(android.view.inputmethod.InputMethodManager.class)
+      .hideSoftInputFromWindow(input.getWindowToken(),0);
+  scroll.setVisibility(View.GONE);footer.setVisibility(View.GONE);
+  historyPage=new LinearLayout(this);historyPage.setOrientation(1);
+  historyPage.setPadding(dp(16),0,dp(16),dp(12));
+  root.addView(historyPage,new LinearLayout.LayoutParams(-1,0,1));
   ArrayList<History> entries=History.read(prefs.getString("history-v1",""));
-  AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Print history").setNegativeButton("Close",null);
+  TextView heading=new TextView(this);heading.setText("Print history");
+  heading.setTextColor(ink);heading.setTextSize(22);heading.setTypeface(Typeface.DEFAULT_BOLD);
+  heading.setPadding(0,dp(8),0,dp(12));historyPage.addView(heading);
   if(entries.isEmpty()){
-   dialog.setMessage("Your last 50 labels sent from this phone will appear here.").show();
-   return;
+   TextView empty=new TextView(this);empty.setText("Your last 50 sent labels will appear here.");
+   empty.setTextColor(ink);empty.setPadding(0,0,0,dp(24));historyPage.addView(empty);
+   Button create=action("Create label",yellow);create.setOnClickListener(v->showEditor());
+   historyPage.addView(create,-1,dp(52));return;
   }
-  String[] rows=new String[entries.size()];
   java.text.DateFormat date=java.text.DateFormat.getDateTimeInstance(3,3);
-  for(int i=0;i<rows.length;i++){
-   History h=entries.get(i);
-   rows[i]=date.format(new Date(h.time))+"   ·   "+names[h.icon]+"\n"+h.text.trim().replace('\n',' ');
-  }
-  dialog.setItems(rows,(d,i)->{
+  android.util.LruCache<Integer,Bitmap> cache=new android.util.LruCache<>(12);
+  ListView list=new ListView(this);list.setDivider(null);list.setDividerHeight(dp(10));
+  historyPage.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+  list.setAdapter(new BaseAdapter(){
+   public int getCount(){return entries.size();}
+   public History getItem(int i){return entries.get(i);}
+   public long getItemId(int i){return i;}
+   public View getView(int i,View old,ViewGroup parent){
+    LinearLayout row=(LinearLayout)old;
+    if(row==null){
+     row=new LinearLayout(Main.this);row.setOrientation(1);
+     row.setBackground(fill(mint,16));row.setPadding(dp(12),dp(10),dp(12),dp(12));
+     TextView caption=new TextView(Main.this);caption.setTextColor(ink);
+     caption.setTextSize(14);caption.setPadding(0,0,0,dp(8));row.addView(caption);
+     ImageView thumb=new ImageView(Main.this);thumb.setAdjustViewBounds(true);
+     thumb.setMaxHeight(dp(128));row.addView(thumb,-1,-2);
+    }
+    History entry=getItem(i);
+    String stamp=date.format(new Date(entry.time));
+    ((TextView)row.getChildAt(0)).setText(stamp+"     ·     Tap to edit");
+    Bitmap image=cache.get(i);
+    if(image==null){image=drawLabel(entry,false);cache.put(i,image);}
+    ((ImageView)row.getChildAt(1)).setImageBitmap(image);
+    row.setContentDescription("Edit "+entry.text+", "+names[entry.icon]+", "+stamp);
+    return row;
+   }
+  });
+  list.setOnItemClickListener((parent,row,i,id)->{
+   showEditor();
    History h=entries.get(i);
    selected=h.icon;side=h.side;align=h.align;
    picker.setText("Choose icon  ·  "+names[selected]+"   ▾");
@@ -314,10 +370,15 @@ public class Main extends Activity {
    face.setSelection(h.font);edge.setSelection(h.border);
    input.setText(h.text);render();scroll.smoothScrollTo(0,0);
    notice("Label restored. Tap Print label to send.");
-  }).setNeutralButton("Clear history",(d,i)->new AlertDialog.Builder(this)
+  });
+  Button clear=action("Clear history",paper);
+  historyPage.addView(clear,-1,dp(48));
+  clear.setOnClickListener(v->new AlertDialog.Builder(this)
     .setMessage("Delete all print history on this phone?")
     .setNegativeButton("Cancel",null)
-    .setPositiveButton("Delete",(a,b)->prefs.edit().remove("history-v1").apply()).show()).show();
+    .setPositiveButton("Delete",(a,b)->{
+      prefs.edit().remove("history-v1").apply();showEditor();history();
+    }).show());
  }
  void licences(){
   String[] titles={"Inkstrip","D30 protocol reference","Font Awesome Free","Abril Fatface","Anton","Bebas Neue","Lobster","Pacifico"};

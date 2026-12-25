@@ -1,3 +1,3 @@
-# Inkstrip v0.6
+# Inkstrip v0.7
 
-Open the top-left menu for Print history and Licences. The header stays visible while scrolling. Install over v0.5 to keep local history and printer settings.
+Tap a preview in Print history to edit that design. Create label in the drawer returns to the current editor without clearing your draft. Install over v0.6 to retain history.
