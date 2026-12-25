@@ -382,13 +382,41 @@ public class Main extends Activity {
      row=new LinearLayout(Main.this);row.setOrientation(1);
      row.setBackground(fill(mint,16));row.setPadding(dp(12),dp(10),dp(12),dp(12));
      TextView caption=new TextView(Main.this);caption.setTextColor(ink);
-     caption.setTextSize(14);caption.setPadding(0,0,0,dp(8));row.addView(caption);
+     caption.setTextSize(14);LinearLayout bar=new LinearLayout(Main.this);
+     bar.setGravity(Gravity.CENTER_VERTICAL);
+     bar.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
+     if(bookmarks){
+      Button remove=action("Delete",mint);
+      remove.setTextColor(0xffa02527);remove.setFocusable(false);
+      bar.addView(remove,-2,dp(48));
+     }else bar.setPadding(0,0,0,dp(8));
+     row.addView(bar,-1,-2);
      ImageView thumb=new ImageView(Main.this);thumb.setAdjustViewBounds(true);
      thumb.setMaxHeight(dp(128));row.addView(thumb,-1,-2);
     }
     History entry=getItem(i);
     String stamp=date.format(new Date(entry.time));
-    ((TextView)row.getChildAt(0)).setText(stamp+"     ·     Tap to edit");
+    LinearLayout bar=(LinearLayout)row.getChildAt(0);
+    ((TextView)bar.getChildAt(0)).setText(stamp+"  ·  Tap to edit");
+    if(bookmarks){
+     Button remove=(Button)bar.getChildAt(1);
+     remove.setContentDescription("Delete saved label "+entry.text+" "+names[entry.icon]+" "+stamp);
+     remove.setOnClickListener(v->{
+      ImageView sample=new ImageView(Main.this);
+      sample.setAdjustViewBounds(true);sample.setPadding(dp(16),dp(12),dp(16),dp(12));
+      sample.setImageBitmap(drawLabel(entry,false));
+      new AlertDialog.Builder(Main.this).setTitle("Delete saved label?")
+       .setMessage("Your current draft and print history will stay unchanged.")
+       .setView(sample).setNegativeButton("Cancel",null)
+       .setPositiveButton("Delete",(dialog,which)->{
+        saveDesign(entry,true);
+        entries.remove(entry);
+        cache.evictAll();
+        notifyDataSetChanged();
+        if(entries.isEmpty())library(true);
+       }).show();
+     });
+    }
     Bitmap image=cache.get(i);
     if(image==null){image=drawLabel(entry,false);cache.put(i,image);}
     ((ImageView)row.getChildAt(1)).setImageBitmap(image);

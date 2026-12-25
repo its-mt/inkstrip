@@ -19,6 +19,13 @@ public class HistoryTest {
   assert saved.contains(duplicate) && !saved.contains(new History(h.text,60,1,2,10,2,999));
   saved.remove(duplicate);
   assert !new History.Saved(saved.encode()).contains(h) && History.read(data).size()==50;
+  History.Saved pair=new History.Saved("");
+  History variant=new History(h.text,60,1,2,10,2,999);
+  pair.add(h);pair.add(variant);pair.remove(h);
+  pair=new History.Saved(pair.encode());
+  assert pair.newest().size()==1 && pair.contains(variant);
+  pair.remove(variant);
+  assert new History.Saved(pair.encode()).newest().isEmpty();
   System.out.println("History tests passed");
  }
 }

@@ -1,3 +1,3 @@
-# Inkstrip v0.8
+# Inkstrip v0.9
 
-Save designs without printing and reopen them from Saved labels. Install over v0.7 to retain local history and printer settings.
+Delete individual designs directly from Saved labels. Confirm using the preview. Print history and your draft are preserved.
