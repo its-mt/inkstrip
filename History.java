@@ -21,10 +21,34 @@ final class History {
         this.time=time;
     }
 
+    String designKey() {
+        return icon+","+side+","+align+","+font+","+border+","+
+            Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    static final class Saved {
+        private final java.util.LinkedHashMap<String,History> labels=new java.util.LinkedHashMap<>();
+        Saved(String data) {
+            for(History h:read(data)) add(h);
+        }
+        void add(History h){ labels.putIfAbsent(h.designKey(),h); }
+        void remove(History h){ labels.remove(h.designKey()); }
+        boolean contains(History h){ return labels.containsKey(h.designKey()); }
+        ArrayList<History> newest(){
+            ArrayList<History> result=new ArrayList<>(labels.values());
+            java.util.Collections.reverse(result);
+            return result;
+        }
+        String encode(){
+            StringBuilder data=new StringBuilder();
+            for(History h:labels.values()) data.append(h.time).append(',').append(h.designKey()).append('\n');
+            return data.toString();
+        }
+    }
+
     String prepend(String previous) {
-        String encoded=Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8));
         String[] rows=previous.split("\n",LIMIT);
-        StringBuilder result=new StringBuilder(time+","+icon+","+side+","+align+","+font+","+border+","+encoded);
+        StringBuilder result=new StringBuilder(time+","+designKey());
         for(int i=0;i<rows.length && i<LIMIT-1;i++)
             if(!rows[i].isEmpty()) result.append('\n').append(rows[i]);
         return result.toString();

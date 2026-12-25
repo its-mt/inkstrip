@@ -86,9 +86,35 @@ public class Main extends Activity {
   grid.setOnItemClickListener((parent,v,i,id)->{selected=i;picker.setText("Choose icon  ·  "+names[i]+"   ▾");render();d.dismiss();});
   d.show();
  }
- public void onSaveInstanceState(Bundle state){state.putBoolean("historyPage",historyPage!=null);state.putInt("icon",selected);state.putInt("side",side);state.putInt("align",align);super.onSaveInstanceState(state);}
+ public void onSaveInstanceState(Bundle state){state.putBoolean("showingSaved",showingSaved);state.putBoolean("historyPage",historyPage!=null);state.putInt("icon",selected);state.putInt("side",side);state.putInt("align",align);super.onSaveInstanceState(state);}
  ImageView preview;
- Button print;
+ Button print,bookmark;
+ boolean showingSaved;
+ History.Saved saved;
+ History currentDesign(){
+  return new History(input.getText().toString(),selected,side,align,
+      face.getSelectedItemPosition(),edge.getSelectedItemPosition(),System.currentTimeMillis());
+ }
+ void updateBookmark(History design){
+  boolean marked=saved.contains(design);
+  bookmark.setTextColor(marked?yellow:-1);
+  bookmark.setText(marked?"\uf02e":"\uf0c7");
+  String hint=marked?"Remove from saved labels":"Save label";
+  bookmark.setContentDescription(hint);bookmark.setTooltipText(hint);
+  bookmark.setEnabled(print.isEnabled());bookmark.setAlpha(print.getAlpha());
+ }
+ void saveDesign(History design,boolean remove){
+  if(remove)saved.remove(design);else saved.add(design);
+  prefs.edit().putString("saved-v1",saved.encode()).apply();
+  updateBookmark(currentDesign());
+  Toast.makeText(this,remove?"Removed from saved labels":"Label saved",Toast.LENGTH_SHORT).show();
+ }
+ void toggleBookmark(){
+  History design=currentDesign();
+  if(!saved.contains(design)){saveDesign(design,false);return;}
+  new AlertDialog.Builder(this).setMessage("Remove this saved label? The editor and print history will stay unchanged.")
+   .setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,i)->saveDesign(design,true)).show();
+ }
  TextView status;
  Bitmap label;
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -121,6 +147,7 @@ public class Main extends Activity {
  public void onCreate(Bundle b){
   super.onCreate(b);
   prefs=getSharedPreferences("printer",MODE_PRIVATE);
+  saved=new History.Saved(prefs.getString("saved-v1",""));
   side=b==null?0:b.getInt("side");align=b==null?1:b.getInt("align",1);
   getWindow().setStatusBarColor(paper);getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   getWindow().setNavigationBarColor(ink);
@@ -165,19 +192,25 @@ public class Main extends Activity {
   footer.setPadding(m,dp(10),m,dp(12));root.addView(footer,-1,-2);
   status=new TextView(this);status.setTextColor(-1);status.setGravity(Gravity.CENTER);
   status.setPadding(0,0,0,dp(8));status.setVisibility(View.GONE);footer.addView(status,-1,-2);
-  print=action("Print label",yellow);print.setTextSize(17);footer.addView(print,-1,dp(52));
+  print=action("Print label",yellow);print.setTextSize(17);LinearLayout actions=new LinearLayout(this);
+  footer.addView(actions,-1,dp(52));
+  actions.addView(print,new LinearLayout.LayoutParams(0,-1,1));
+  bookmark=action("",0xff285650);bookmark.setTypeface(symbols);bookmark.setTextSize(21);
+  LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(52),-1);size.leftMargin=dp(10);
+  actions.addView(bookmark,size);bookmark.setOnClickListener(v->toggleBookmark());
   print.setOnClickListener(v->choose(true));
   input.addTextChangedListener(new TextWatcher(){
    public void beforeTextChanged(CharSequence t,int a,int b,int c){}
    public void onTextChanged(CharSequence t,int a,int b,int c){}
    public void afterTextChanged(Editable e){render();}
   });render();
-  if(b!=null&&b.getBoolean("historyPage"))history();
+  if(b!=null&&b.getBoolean("historyPage"))library(b.getBoolean("showingSaved"));
  }
  void render(){
   if(edge==null)return;
-  drawLabel(new History(input.getText().toString(),selected,side,align,
-      face.getSelectedItemPosition(),edge.getSelectedItemPosition(),0),true);
+  History design=currentDesign();
+  drawLabel(design,true);
+  updateBookmark(design);
  }
  Bitmap drawLabel(History design,boolean editing){
   int selected=design.icon,side=design.side,align=design.align;
@@ -279,7 +312,8 @@ public class Main extends Activity {
   drawerItem(content,drawer,"\uf303","Create label",()->{
    showEditor();scroll.smoothScrollTo(0,0);
   });
-  drawerItem(content,drawer,"\uf1da","Print history",this::history);
+  drawerItem(content,drawer,"\uf02e","Saved labels",()->library(true));
+  drawerItem(content,drawer,"\uf1da","Print history",()->library(false));
   drawerItem(content,drawer,"\uf15c","Licences",this::licences);
   ScrollView body=new ScrollView(this);body.setFillViewport(true);body.addView(content);
   drawer.setContentView(body);
@@ -314,8 +348,9 @@ public class Main extends Activity {
  @Override public void onBackPressed(){
   if(historyPage!=null)showEditor();else super.onBackPressed();
  }
- void history(){
-  if(historyPage!=null)return;
+ void library(boolean bookmarks){
+  if(historyPage!=null)showEditor();
+  showingSaved=bookmarks;
   input.clearFocus();
   getSystemService(android.view.inputmethod.InputMethodManager.class)
       .hideSoftInputFromWindow(input.getWindowToken(),0);
@@ -323,12 +358,12 @@ public class Main extends Activity {
   historyPage=new LinearLayout(this);historyPage.setOrientation(1);
   historyPage.setPadding(dp(16),0,dp(16),dp(12));
   root.addView(historyPage,new LinearLayout.LayoutParams(-1,0,1));
-  ArrayList<History> entries=History.read(prefs.getString("history-v1",""));
-  TextView heading=new TextView(this);heading.setText("Print history");
+  ArrayList<History> entries=bookmarks?saved.newest():History.read(prefs.getString("history-v1",""));
+  TextView heading=new TextView(this);heading.setText(bookmarks?"Saved labels":"Print history");
   heading.setTextColor(ink);heading.setTextSize(22);heading.setTypeface(Typeface.DEFAULT_BOLD);
   heading.setPadding(0,dp(8),0,dp(12));historyPage.addView(heading);
   if(entries.isEmpty()){
-   TextView empty=new TextView(this);empty.setText("Your last 50 sent labels will appear here.");
+   TextView empty=new TextView(this);empty.setText(bookmarks?"Tap the save icon beside Print label to keep a design here.":"Your last 50 sent labels will appear here.");
    empty.setTextColor(ink);empty.setPadding(0,0,0,dp(24));historyPage.addView(empty);
    Button create=action("Create label",yellow);create.setOnClickListener(v->showEditor());
    historyPage.addView(create,-1,dp(52));return;
@@ -371,13 +406,14 @@ public class Main extends Activity {
    input.setText(h.text);render();scroll.smoothScrollTo(0,0);
    notice("Label restored. Tap Print label to send.");
   });
+  if(bookmarks)return;
   Button clear=action("Clear history",paper);
   historyPage.addView(clear,-1,dp(48));
   clear.setOnClickListener(v->new AlertDialog.Builder(this)
     .setMessage("Delete all print history on this phone?")
     .setNegativeButton("Cancel",null)
     .setPositiveButton("Delete",(a,b)->{
-      prefs.edit().remove("history-v1").apply();showEditor();history();
+      prefs.edit().remove("history-v1").apply();showEditor();library(false);
     }).show());
  }
  void licences(){

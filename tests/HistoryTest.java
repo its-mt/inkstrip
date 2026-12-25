@@ -9,6 +9,16 @@ public class HistoryTest {
   assert h.time==69 && h.text.equals("Tea, 茶\n🌿") && h.icon==60 && h.side==1 && h.align==2 && h.font==10 && h.border==3;
   assert History.read(new History("",1,0,0,0,0,0).prepend("")).get(0).text.isEmpty();
   assert History.read("bad\n1,999,0,0,0,0,").isEmpty();
+  History.Saved saved=new History.Saved("");
+  for(int i=0;i<65;i++)saved.add(new History("Tea "+i,0,0,0,0,0,i));
+  saved.add(h);
+  History duplicate=new History(h.text,60,1,2,10,3,999);
+  saved.add(duplicate);
+  saved=new History.Saved(saved.encode());
+  assert saved.newest().size()==66 && saved.newest().get(0).time==69;
+  assert saved.contains(duplicate) && !saved.contains(new History(h.text,60,1,2,10,2,999));
+  saved.remove(duplicate);
+  assert !new History.Saved(saved.encode()).contains(h) && History.read(data).size()==50;
   System.out.println("History tests passed");
  }
 }

@@ -1,3 +1,3 @@
-# Inkstrip v0.7
+# Inkstrip v0.8
 
-Tap a preview in Print history to edit that design. Create label in the drawer returns to the current editor without clearing your draft. Install over v0.6 to retain history.
+Save designs without printing and reopen them from Saved labels. Install over v0.7 to retain local history and printer settings.
