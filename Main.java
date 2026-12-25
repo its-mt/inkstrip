@@ -128,9 +128,12 @@ public class Main extends Activity {
   int m=dp(16);panel.setPadding(m,dp(8),m,m);
   scroll.addView(panel);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
   LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
-  panel.addView(header,-1,dp(62));
-  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
-  header.addView(logo,dp(40),dp(40));
+  header.setPadding(dp(10),0,m,0);
+  root.addView(header,0,new LinearLayout.LayoutParams(-1,dp(62)));
+  symbols=load("icons");
+  Button menu=action("\uf0c9",paper);
+  menu.setTypeface(symbols);menu.setTextSize(21);menu.setContentDescription("Open menu");
+  menu.setOnClickListener(v->openDrawer());header.addView(menu,dp(48),dp(48));
   TextView brand=title("Inkstrip",23);panel.removeView(brand);brand.setPadding(dp(6),0,0,0);
   header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
   printer=action("",mint);printer.setMaxWidth(dp(144));printer.setSingleLine();printer.setEllipsize(TextUtils.TruncateAt.END);
@@ -145,7 +148,6 @@ public class Main extends Activity {
   input=new EditText(this);input.setId(99);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
   input.setMinLines(2);input.setMaxLines(4);input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(240)});input.setText("Hello World");input.setSelectAllOnFocus(true);
   input.setTextColor(ink);input.setBackground(fill(-1,15));input.setPadding(m,dp(10),m,dp(10));input.setHint("Enter up to three lines");panel.addView(input,-1,-2);
-  symbols=load("icons");
   selected=b==null?0:b.getInt("icon");
   title("Text alignment",14);segments(true,"Left","Center","Right");
   title("Icon",14);
@@ -158,11 +160,6 @@ public class Main extends Activity {
   pair=new LinearLayout(this);panel.addView(pair,-1,-2);
   face=choices("Typeface","Sans bold","Sans","Serif","Monospace","Condensed","Serif italic","Anton","Bebas Neue","Abril Fatface","Lobster","Pacifico");
   edge=choices("Border","None","Rounded","Square","Double");
-  LinearLayout tools=new LinearLayout(this);tools.setPadding(0,dp(12),0,0);panel.addView(tools,-1,-2);
-  Button recent=action("Print history",mint),legal=action("Licences",paper);
-  recent.setOnClickListener(v->history());legal.setOnClickListener(v->licences());
-  tools.addView(recent,new LinearLayout.LayoutParams(0,dp(48),1));
-  tools.addView(legal,new LinearLayout.LayoutParams(0,dp(48),1));
   LinearLayout footer=new LinearLayout(this);footer.setOrientation(1);footer.setBackgroundColor(ink);
   footer.setPadding(m,dp(10),m,dp(12));root.addView(footer,-1,-2);
   status=new TextView(this);status.setTextColor(-1);status.setGravity(Gravity.CENTER);
@@ -254,6 +251,47 @@ public class Main extends Activity {
    showPrinter();
    if(printing)send(d,label);else notice("Printer saved");
   }).show();
+ }
+ void openDrawer(){
+  Dialog drawer=new Dialog(this,android.R.style.Theme_Material_Light_Dialog_NoActionBar);
+  drawer.setTitle("Inkstrip menu");
+  LinearLayout content=new LinearLayout(this);content.setOrientation(1);
+  content.setBackgroundColor(paper);content.setPadding(dp(16),dp(18),dp(16),dp(18));
+  LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);
+  ImageView logo=new ImageView(this);logo.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+  heading.addView(logo,dp(42),dp(42));
+  TextView title=new TextView(this);title.setText("  Inkstrip");title.setTextColor(ink);
+  title.setTextSize(22);title.setTypeface(Typeface.DEFAULT_BOLD);
+  heading.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+  Button close=action("×",paper);close.setTextSize(24);close.setContentDescription("Close menu");
+  close.setOnClickListener(v->drawer.dismiss());heading.addView(close,dp(48),dp(48));
+  content.addView(heading,-1,dp(64));
+  drawerItem(content,drawer,"\uf1da","Print history",this::history);
+  drawerItem(content,drawer,"\uf15c","Licences",this::licences);
+  ScrollView body=new ScrollView(this);body.setFillViewport(true);body.addView(content);
+  drawer.setContentView(body);
+  Window window=drawer.getWindow();
+  window.setGravity(Gravity.LEFT);
+  window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(paper));
+  window.setWindowAnimations(getResources().getIdentifier("DrawerMotion","style",getPackageName()));
+  window.setDimAmount(0.42f);
+  drawer.setCanceledOnTouchOutside(true);
+  drawer.show();
+  window.setLayout(Math.min(dp(310),getWindow().getDecorView().getWidth()*85/100),-1);
+ }
+ void drawerItem(LinearLayout parent,Dialog drawer,String glyph,String label,Runnable open){
+  LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
+  row.setBackground(new android.graphics.drawable.RippleDrawable(
+    android.content.res.ColorStateList.valueOf(0x22000000),fill(mint,14),null));
+  TextView icon=new TextView(this);icon.setTypeface(symbols);icon.setText(glyph);
+  icon.setTextSize(18);icon.setTextColor(ink);icon.setGravity(Gravity.CENTER);
+  icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+  row.addView(icon,dp(52),-2);
+  TextView name=new TextView(this);name.setText(label);name.setTextColor(ink);
+  name.setTextSize(16);name.setTypeface(Typeface.DEFAULT_BOLD);row.addView(name);
+  row.setFocusable(true);row.setOnClickListener(v->{drawer.dismiss();open.run();});
+  LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,dp(56));params.topMargin=dp(10);
+  parent.addView(row,params);
  }
  void history(){
   ArrayList<History> entries=History.read(prefs.getString("history-v1",""));
