@@ -50,7 +50,7 @@ jobs:
       - name: Check tag against release version
         if: env.TAG != ''
         run: test "$TAG" = "v$(cat version.txt)"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: "platforms;android-35 build-tools;35.0.0"
       - run: bash test.sh
