@@ -1,21 +1,16 @@
 # Publishing Inkstrip
 
-## First push
+## Release flow
 
-Use an empty GitHub repository. From a clone of the project, run these commands in a trusted terminal. Substitute the repository owner. GitHub needs permission to write repository contents and workflow files.
+Enable **Allow GitHub Actions to create and approve pull requests** in [Actions settings](https://github.com/its-mt/inkstrip/settings/actions). Release Please creates or refreshes a PR on main after releasable commits. It never approves or merges its own PR. Use squash merges with Conventional Commit titles.
 
-```bash
-gh auth login --web --git-protocol https --scopes workflow
-gh auth setup-git
-git remote add origin https://github.com/OWNER/Inkstrip.git
-git push -u origin main
-```
+Review the proposed changelog and version, run the tests and check a sample print. Merge the release PR when ready, preserving its release title, body and pending label. Release Please creates the tag and release on main. The same run builds the tagged commit, verifies its signing certificate and uploads the APK and SHA-256 file. GitHub's default token suppresses recursive workflows, so a separate tag trigger would miss this event. If upload fails, rerun the failed job on that release run. A manual run on main reconciles release PRs and checks signing when no release is due.
 
-Push the branch first. Wait for Build to pass. Leave old tags local to avoid triggering old releases. Never put a token in a remote URL.
+The existing v0.10 release is the 0.10.0 baseline. Version 0.11.0 uses Android code 11000. version.py derives later codes from major × 1000000 + minor × 1000 + patch, with minor and patch limited to 999. The baseline retains code 10. Never republish the baseline. Generated manifests live in out/.
 
 ## Signing
 
-Create a GitHub Actions environment called **release** in repository Settings → Environments. Restrict deployments to trusted version tags, restrict who can create those tags and require reviewer approval where available. Review tagged code before approval. A tagged workflow can access environment secrets.
+Create a GitHub Actions environment called **release** in repository Settings → Environments. Restrict deployments to the protected main branch, restrict who can create those tags and require reviewer approval where available. Review tagged code before approval. A tagged workflow can access environment secrets.
 
 Keep the original keystore and password backed up securely outside Git. The existing builds use a single alias and matching key and store passwords. Check the signing certificate before uploading any secrets. For the original Inkstrip line the SHA-256 certificate fingerprint is:
 
@@ -30,17 +25,3 @@ keytool -list -v -keystore "$KEYSTORE"
 base64 < "$KEYSTORE" | tr -d '\n' | gh secret set INKSTRIP_KEYSTORE_BASE64 --env release
 gh secret set INKSTRIP_STORE_PASSWORD --env release
 ```
-
-If you cannot use the original key, a new key starts a separate installation line. Plan the transition before publishing. A signed local APK and checksum can also be uploaded manually through GitHub Releases without giving Actions the key. In that case create the tag via the Releases UI after disabling the automated Release workflow to prevent a competing run.
-
-## Versioned releases
-
-For a new version, increase versionCode and versionName in AndroidManifest.xml, update RELEASE.md, run tests and commit to main. Verify the Build run and test the editor, saved labels, individual history deletion, Bluetooth transfer and physical print alignment. Use a tag matching the manifest. Run Release manually on main to verify signing without publishing. The workflow checks the original certificate fingerprint before publication. The early offline v0.10 tag predates the workflow fixes. Use the current main commit for the initial release.
-
-```bash
-git push origin main
-git tag v0.10  # for a fresh clone of main before the first release
-git push origin v0.10
-```
-
-Release checks the tag, runs tests, builds an aligned APK, signs it, verifies the signature and publishes Inkstrip.apk and Inkstrip.apk.sha256 using the repository token. Check the published certificate with Android Build Tools apksigner verify --print-certs and compare it with your previous release.

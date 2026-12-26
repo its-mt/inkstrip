@@ -1,0 +1,28 @@
+name: Bug report
+description: Bug report for Inkstrip
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use fictional label text. Omit private data, Bluetooth addresses and credentials. See SECURITY.md for vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "App version and Android version"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Printer model and label size"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Steps to reproduce"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Expected and actual behaviour"
+    validations:
+      required: true

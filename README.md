@@ -1,5 +1,10 @@
 # Inkstrip
 
+[![Build](https://github.com/its-mt/inkstrip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/its-mt/inkstrip/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/its-mt/inkstrip)](https://github.com/its-mt/inkstrip/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/its-mt/inkstrip/total)](https://github.com/its-mt/inkstrip/releases)
+[![Licence](https://img.shields.io/github/license/its-mt/inkstrip)](LICENSE)
+
 Design and print 14 × 50 mm labels on a **Phomemo D30** from Android 8 or newer. Inkstrip works offline, remembers your printer and keeps your designs on your phone. No account, ads or subscription.
 
 | Coffee jar · Lobster | Workshop drawer · Anton |
@@ -10,7 +15,7 @@ These [illustrative designs](docs/Examples.java) use the bundled fonts and D30 r
 
 ## Get the APK
 
-Open **Releases** on this repository and choose the latest release. Under **Assets**, download **Inkstrip.apk**. If no release is listed yet, use the source build instructions below. The temporary APK in Actions uses a different signing key on each run. Use a separate test device or emulator for those builds.
+[Download the latest signed APK](https://github.com/its-mt/inkstrip/releases/latest/download/Inkstrip.apk) or open [Releases](https://github.com/its-mt/inkstrip/releases/latest). Under **Assets**, download **Inkstrip.apk**. If no release is listed yet, use the source build instructions below. The temporary APK in Actions uses a different signing key on each run. Use a separate test device or emulator for those builds.
 
 1. Optionally verify the download with `sha256sum -c Inkstrip.apk.sha256` alongside the downloaded checksum.
 2. Open the APK on your phone. If prompted, allow installation from the app opening the file. You can turn that permission off again afterwards.
@@ -38,13 +43,17 @@ Open the top-left menu to navigate.
 
 Opening a preview replaces the current draft. Save any edits you want to keep first. Both lists store text and formatting locally in app-private storage. Android backup is disabled. The app requests Bluetooth permissions and has no internet permission.
 
+## Contributing
+
+[Contributor guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Report an issue or request a printer](https://github.com/its-mt/inkstrip/issues/new/choose) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+
 ## Development
 
 [Release and signing guide](docs/RELEASING.md) · [Build workflow](.github/workflows/build.yml) · [Release workflow](.github/workflows/release.yml)
 
 ## Build from source
 
-Use Linux, JDK 17 or 21, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set ANDROID_HOME to the SDK directory. The optional ECJ variable selects an Eclipse compiler jar instead of javac.
+Use Linux, Python 3, JDK 17 or 21, zip, Android SDK Platform 35 and Build Tools 35.0.0. Set ANDROID_HOME to the SDK directory. The optional ECJ variable selects an Eclipse compiler jar instead of javac.
 
 ```bash
 sdkmanager "platforms;android-35" "build-tools;35.0.0"

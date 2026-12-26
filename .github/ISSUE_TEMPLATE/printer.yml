@@ -1,0 +1,28 @@
+name: Printer support request
+description: Printer support request for Inkstrip
+title: "[printer] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use fictional label text. Omit private data, Bluetooth addresses and credentials. See SECURITY.md for vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "Manufacturer and exact model"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Label dimensions and resolution if known"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Connection type and available public documentation"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Can you test a sample print?"
+    validations:
+      required: true
