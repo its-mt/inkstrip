@@ -35,11 +35,11 @@ If you cannot use the original key, a new key starts a separate installation lin
 
 ## Versioned releases
 
-For a new version, increase versionCode and versionName in AndroidManifest.xml, update RELEASE.md, run tests and commit to main. Verify the Build run and test the editor, saved labels, individual history deletion, Bluetooth transfer and physical print alignment. Use a tag matching the manifest. For v0.10 the prepared Git bundle already contains the tag, so skip tag creation.
+For a new version, increase versionCode and versionName in AndroidManifest.xml, update RELEASE.md, run tests and commit to main. Verify the Build run and test the editor, saved labels, individual history deletion, Bluetooth transfer and physical print alignment. Use a tag matching the manifest. Run Release manually on main to verify signing without publishing. The workflow checks the original certificate fingerprint before publication. The early offline v0.10 tag predates the workflow fixes. Use the current main commit for the initial release.
 
 ```bash
 git push origin main
-git tag v0.10  # only if it does not already exist
+git tag v0.10  # for a fresh clone of main before the first release
 git push origin v0.10
 ```
 
