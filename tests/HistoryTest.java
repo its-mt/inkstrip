@@ -26,6 +26,12 @@ public class HistoryTest {
   assert pair.newest().size()==1 && pair.contains(variant);
   pair.remove(variant);
   assert new History.Saved(pair.encode()).newest().isEmpty();
+  java.util.ArrayList<History> prints=History.read(duplicate.prepend(h.prepend("")));
+  assert History.removePrint(prints,h);
+  prints=History.read(History.encodePrints(prints));
+  assert prints.size()==1 && prints.get(0).time==999;
+  assert !History.removePrint(prints,h);
+  assert History.removePrint(prints,duplicate) && History.encodePrints(prints).isEmpty();
   System.out.println("History tests passed");
  }
 }

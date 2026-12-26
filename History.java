@@ -46,6 +46,26 @@ final class History {
         }
     }
 
+    static boolean removePrint(ArrayList<History> rows, History target) {
+        for(int i=0;i<rows.size();i++){
+            History h=rows.get(i);
+            if(h.time==target.time && h.designKey().equals(target.designKey())){
+                rows.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static String encodePrints(ArrayList<History> rows) {
+        StringBuilder result=new StringBuilder();
+        for(History h:rows){
+            if(result.length()>0)result.append('\n');
+            result.append(h.time).append(',').append(h.designKey());
+        }
+        return result.toString();
+    }
+
     String prepend(String previous) {
         String[] rows=previous.split("\n",LIMIT);
         StringBuilder result=new StringBuilder(time+","+designKey());

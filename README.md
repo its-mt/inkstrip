@@ -1,16 +1,46 @@
 # Inkstrip
 
-Offline Android label designer for Phomemo D30 printers with 14 × 50 mm stock. Android 8 or newer. Independent project with no manufacturer affiliation.
+Design and print 14 × 50 mm labels on a **Phomemo D30** from Android 8 or newer. Inkstrip works offline, remembers your printer and keeps your designs on your phone. No account, ads or subscription.
 
-## Install and print
+| Coffee jar · Lobster | Workshop drawer · Anton |
+|:---:|:---:|
+| ![Coffee Beans label with a mug on the left](docs/coffee.png) | ![Workshop M4 bolts label with tools on the right](docs/tools.png) |
 
-Download the signed APK from the release assets when available. Check its SHA-256 against the release checksum, then open it on Android. Pair the D30 in Bluetooth settings, close Print Master and grant Nearby devices permission when prompted. Select only a D30. The picker lists all paired devices and does not identify printer models.
+These [illustrative designs](docs/Examples.java) use the bundled fonts and D30 raster encoder. The printer prints black on the colour of your label stock.
 
-Enter up to three lines, choose an icon, font, alignment and border, then press Print label. Tap the printer name to change devices. A successful send means the Bluetooth write completed. The printer does not confirm paper output.
+## Get the APK
 
-Tap the save icon beside Print label to store a design on this phone without printing. Open Saved labels in the drawer and tap a preview to edit. Saving a modified design keeps both versions. Use Delete beside a saved preview or tap the gold bookmark and confirm to remove the current design. Clearing history leaves saved labels intact. Uninstalling removes both lists.
+Open **Releases** on this repository and choose the latest release. Under **Assets**, download **Inkstrip.apk**. If no release is listed yet, use the source build instructions below. The temporary APK in Actions uses a different signing key on each run. Use a separate test device or emulator for those builds.
 
-Print history in the top-left menu keeps the last 50 sent designs in app-private storage, including label text and formatting. Tap a preview to replace the editor contents, then edit or print. Choose Create label in the drawer to return to your current draft. Use Clear history to remove all entries. The saved printer is stored separately. No internet permission, analytics or cloud sync. Android backup is disabled.
+1. Optionally verify the download with `sha256sum -c Inkstrip.apk.sha256` alongside the downloaded checksum.
+2. Open the APK on your phone. If prompted, allow installation from the app opening the file. You can turn that permission off again afterwards.
+3. Install updates over the existing app to keep local data. If Android rejects an update, check the signing key and version before uninstalling. Uninstalling removes your saved labels and print history.
+
+## First print
+
+1. Load 14 × 50 mm stock. Turn on the D30, pair it in Android Bluetooth settings and close Print Master.
+2. Open Inkstrip and tap **Select printer**. Allow Nearby devices access if asked. Choose your D30. The list shows all paired devices and does not detect printer models.
+3. Enter up to three lines. Choose from 60 icons and 11 typeface options, set the border and check the preview. The icon can sit on either edge independently of text alignment.
+4. Tap **Print label**. Inkstrip remembers the printer. Tap its name to switch. “Label sent” means the Bluetooth transfer completed. Check the physical label for alignment.
+
+Only the D30 on this stock is supported. If a transfer fails, check Bluetooth, wake the printer and close other printing apps. Check the paper before retrying to avoid duplicate labels.
+
+## Keep and reuse designs
+
+Open the top-left menu to navigate.
+
+| Screen | What you can do |
+| --- | --- |
+| Create label | Return to your draft. The save button beside Print stores a design without printing. A gold bookmark means it is already saved. |
+| Saved labels | Tap a preview to edit it. Saving changes creates a separate design. Delete removes only the selected saved design. |
+| Print history | Reopen any of the last 50 sends. Remove one entry or clear the list. Saved designs are independent of history. |
+| Licences | Read the MIT notices and font licences offline. |
+
+Opening a preview replaces the current draft. Save any edits you want to keep first. Both lists store text and formatting locally in app-private storage. Android backup is disabled. The app requests Bluetooth permissions and has no internet permission.
+
+## Development
+
+[Release and signing guide](docs/RELEASING.md) · [Build workflow](.github/workflows/build.yml) · [Release workflow](.github/workflows/release.yml)
 
 ## Build from source
 

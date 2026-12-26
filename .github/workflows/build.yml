@@ -1,0 +1,29 @@
+name: Build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: bash test.sh
+      - name: Build with a temporary test key
+        run: |
+          export PASS="$(openssl rand -hex 24)"
+          export KEYSTORE="$RUNNER_TEMP/test.jks"
+          keytool -genkeypair -alias test -keyalg RSA -keystore "$KEYSTORE" -storepass:env PASS -keypass:env PASS -dname CN=Test -validity 30
+          bash build.sh
+          mv Inkstrip.apk Inkstrip-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inkstrip-test
+          path: Inkstrip-test.apk
+          retention-days: 7

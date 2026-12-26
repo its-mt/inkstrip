@@ -385,11 +385,11 @@ public class Main extends Activity {
      caption.setTextSize(14);LinearLayout bar=new LinearLayout(Main.this);
      bar.setGravity(Gravity.CENTER_VERTICAL);
      bar.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
-     if(bookmarks){
+     {
       Button remove=action("Delete",mint);
       remove.setTextColor(0xffa02527);remove.setFocusable(false);
       bar.addView(remove,-2,dp(48));
-     }else bar.setPadding(0,0,0,dp(8));
+     }
      row.addView(bar,-1,-2);
      ImageView thumb=new ImageView(Main.this);thumb.setAdjustViewBounds(true);
      thumb.setMaxHeight(dp(128));row.addView(thumb,-1,-2);
@@ -398,22 +398,27 @@ public class Main extends Activity {
     String stamp=date.format(new Date(entry.time));
     LinearLayout bar=(LinearLayout)row.getChildAt(0);
     ((TextView)bar.getChildAt(0)).setText(stamp+"  ·  Tap to edit");
-    if(bookmarks){
+    {
      Button remove=(Button)bar.getChildAt(1);
-     remove.setContentDescription("Delete saved label "+entry.text+" "+names[entry.icon]+" "+stamp);
+     remove.setContentDescription((bookmarks?"Delete saved label ":"Delete history entry ")+entry.text+" "+names[entry.icon]+" "+stamp);
      remove.setOnClickListener(v->{
       ImageView sample=new ImageView(Main.this);
       sample.setAdjustViewBounds(true);sample.setPadding(dp(16),dp(12),dp(16),dp(12));
       sample.setImageBitmap(drawLabel(entry,false));
-      new AlertDialog.Builder(Main.this).setTitle("Delete saved label?")
-       .setMessage("Your current draft and print history will stay unchanged.")
+      new AlertDialog.Builder(Main.this).setTitle(bookmarks?"Delete saved label?":"Remove this print from history?")
+       .setMessage(bookmarks?"Your current draft and print history will stay unchanged.":"Your draft and saved labels will stay unchanged.")
        .setView(sample).setNegativeButton("Cancel",null)
        .setPositiveButton("Delete",(dialog,which)->{
-        saveDesign(entry,true);
+        if(bookmarks)saveDesign(entry,true);
+        else {
+         ArrayList<History> latest=History.read(prefs.getString("history-v1",""));
+         if(History.removePrint(latest,entry))
+          prefs.edit().putString("history-v1",History.encodePrints(latest)).apply();
+        }
         entries.remove(entry);
         cache.evictAll();
         notifyDataSetChanged();
-        if(entries.isEmpty())library(true);
+        if(entries.isEmpty())library(bookmarks);
        }).show();
      });
     }
