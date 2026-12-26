@@ -24,7 +24,7 @@ jobs:
           keytool -genkeypair -alias test -keyalg RSA -keystore "$KEYSTORE" -storepass:env PASS -keypass:env PASS -dname CN=Test -validity 30
           bash build.sh
           mv Inkstrip.apk Inkstrip-test.apk
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: Inkstrip-test
           path: Inkstrip-test.apk
