@@ -38,7 +38,13 @@ jobs:
           umask 077
           key=$(mktemp)
           trap 'rm -f "$key"' EXIT
-          printf '%s' "${KEY_B64:?Missing signing key}" | base64 -d > "$key"
+          : "${PASS:?Missing INKSTRIP_STORE_PASSWORD}"
+          : "${KEY_B64:?Missing INKSTRIP_KEYSTORE_BASE64}"
+          printf '%s' "$KEY_B64" | tr -d '[:space:]' | base64 -d > "$key"
+          if [[ $(wc -c < "$key") != 3378 ]]; then
+            echo "::error::Decoded keystore size differs from the original Inkstrip keystore. Upload the entire Base64 file."
+            exit 1
+          fi
           unset KEY_B64
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$signer" sign --ks "$key" --ks-pass env:PASS --out Inkstrip.apk out/aligned.apk
